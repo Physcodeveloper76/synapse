@@ -1,0 +1,270 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   THEME TOKENS — Slate + Citrus (Light & Dark)
+   Applied via data-theme attribute on <html>
+   ============================================================ */
+
+:root,
+[data-theme="light"] {
+  --bg: #F7F7F5;
+  --surface: #FFFFFF;
+  --surface-alt: #EFEFEC;
+  --border: #E2E2DC;
+  --topbar: #1C1C1A;
+  --topbar-text: #F5F5F2;
+  --text: #1C1C1A;
+  --text-muted: #888884;
+  --primary: #8FBF26;
+  --primary-text: #1C2800;
+  --primary-surface: #F0F7DC;
+  --accent: #5C8A00;
+  --reminder: #D97706;
+  --reminder-surface: #FEF3C7;
+  --reminder-text: #412402;
+  --group: #6366F1;
+  --group-surface: #EEF2FF;
+  --group-text: #26215C;
+
+  /* Mappings for existing generic utility classes to use new variables */
+  --surface-hover: var(--surface-alt);
+  --input-bg: var(--surface-alt);
+  --border-focus: var(--primary);
+  --text-faint: #A0A09A;
+  --primary-hover: var(--accent);
+  --primary-light: #A5D63B;
+  
+  --glow: 0 4px 24px rgba(143, 191, 38, 0.25);
+  --glow-sm: 0 2px 12px rgba(143, 191, 38, 0.18);
+  --card-shadow: 0 1px 4px rgba(28,28,26,0.06), 0 4px 16px rgba(28,28,26,0.06);
+  --soft-shadow: 0 1px 8px rgba(28,28,26,0.06);
+
+  --active-bg: var(--primary-surface);
+  --active-border: var(--primary);
+  --active-text: var(--primary-text);
+
+  --reminder-color: var(--reminder);
+  --tag-color: var(--primary);
+
+  --scrollbar-thumb: var(--primary);
+  --scrollbar-thumb-hover: var(--accent);
+  --scrollbar-track: var(--bg);
+}
+
+[data-theme="dark"] {
+  --bg: #141412;
+  --surface: #1E1E1B;
+  --surface-alt: #252521;
+  --border: #2E2E28;
+  --topbar: #1E1E1B;
+  --topbar-text: #F0F0EC;
+  --text: #E8E8E4;
+  --text-muted: #888884;
+  --primary: #A8D63A;
+  --primary-text: #1C2800;
+  --primary-surface: #283800;
+  --accent: #C4F135;
+  --reminder: #F59E0B;
+  --reminder-surface: #2D1F00;
+  --reminder-text: #FAC775;
+  --group: #818CF8;
+  --group-surface: #1E1F3A;
+  --group-text: #C7D2FE;
+
+  /* Mappings for existing generic utility classes to use new variables */
+  --surface-hover: var(--surface-alt);
+  --input-bg: var(--surface-alt);
+  --border-focus: var(--primary);
+  --text-faint: #6B6B65;
+  --primary-hover: var(--accent);
+  --primary-light: #C4F135;
+  
+  --glow: 0 4px 24px rgba(168, 214, 58, 0.35);
+  --glow-sm: 0 2px 12px rgba(168, 214, 58, 0.25);
+  --card-shadow: 0 1px 4px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.4);
+  --soft-shadow: 0 1px 8px rgba(0,0,0,0.4);
+
+  --active-bg: var(--primary-surface);
+  --active-border: var(--primary);
+  --active-text: var(--primary);
+
+  --reminder-color: var(--reminder);
+  --tag-color: var(--primary);
+
+  --scrollbar-thumb: var(--primary);
+  --scrollbar-thumb-hover: var(--accent);
+  --scrollbar-track: var(--bg);
+}
+
+
+/* ============================================================
+   BASE
+   ============================================================ */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track  { background: var(--scrollbar-track); }
+  ::-webkit-scrollbar-thumb  { background: var(--scrollbar-thumb); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+@layer components {
+
+  /* ── CARDS ─────────────────────────────────────────────── */
+  .glass {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    box-shadow: var(--card-shadow);
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .glass-sm {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    box-shadow: var(--card-shadow);
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+  .glass-hover {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    box-shadow: var(--card-shadow);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .glass-hover:hover {
+    background: var(--surface-hover);
+    border-color: var(--primary);
+    box-shadow: var(--glow-sm);
+    transform: translateY(-1px);
+  }
+
+  /* ── BUTTONS ────────────────────────────────────────────── */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm
+           text-white active:scale-95
+           transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    background: var(--gradient);
+    box-shadow: var(--glow);
+  }
+  .btn-primary:hover { opacity: 0.9; box-shadow: var(--glow); }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm
+           transition-all duration-150;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .btn-secondary:hover {
+    background: var(--surface-hover);
+    border-color: var(--primary);
+    color: var(--text);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm
+           transition-all duration-150;
+    color: var(--text-muted);
+  }
+  .btn-ghost:hover { background: var(--surface-hover); color: var(--text); }
+
+  .btn-danger {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm
+           bg-red-500 text-white hover:bg-red-600 active:scale-95
+           transition-all duration-150;
+  }
+
+  /* ── INPUTS ─────────────────────────────────────────────── */
+  .input {
+    @apply w-full rounded-xl px-4 py-2.5 text-sm transition-all duration-150;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .input::placeholder { color: var(--text-faint); }
+  .input:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+  }
+  .label {
+    @apply block text-xs font-medium mb-1.5;
+    color: var(--text-muted);
+  }
+
+  /* ── CARDS shorthand ─────────────────────────────────────── */
+  .card       { @apply glass p-5 animate-fade-in; }
+  .card-hover { @apply glass-hover p-5; }
+
+  /* ── BADGES ─────────────────────────────────────────────── */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────────────────────── */
+  .sidebar-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm cursor-pointer
+           transition-all duration-150;
+    color: var(--text-muted);
+  }
+  .sidebar-item:hover { background: var(--surface-hover); color: var(--text); }
+
+  .sidebar-item-active {
+    @apply sidebar-item font-semibold;
+    background: var(--active-bg);
+    border: 1px solid var(--active-border);
+    color: var(--active-text);
+  }
+
+  /* ── DIVIDER ─────────────────────────────────────────────── */
+  .divider { border-top: 1px solid var(--border); }
+
+  /* ── THEME TOGGLE BUTTON ─────────────────────────────────── */
+  .theme-toggle {
+    @apply w-9 h-9 rounded-full flex items-center justify-center
+           transition-all duration-200 cursor-pointer;
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .theme-toggle:hover {
+    background: var(--active-bg);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+@layer utilities {
+  .text-gradient {
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+}

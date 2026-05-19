@@ -1,0 +1,71 @@
+version: "3.9"
+
+services:
+  # ============================================================
+  # Java Spring Boot Backend
+  # ============================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: synapse-backend
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      SUPABASE_DB_URL:        ${SUPABASE_DB_URL}
+      SUPABASE_DB_USERNAME:   ${SUPABASE_DB_USERNAME}
+      SUPABASE_DB_PASSWORD:   ${SUPABASE_DB_PASSWORD}
+      JWT_SECRET:             ${JWT_SECRET}
+      JWT_ACCESS_TOKEN_EXPIRY_MS:  ${JWT_ACCESS_TOKEN_EXPIRY_MS:-900000}
+      JWT_REFRESH_TOKEN_EXPIRY_MS: ${JWT_REFRESH_TOKEN_EXPIRY_MS:-604800000}
+      COOKIE_SECURE:          "true"
+      CORS_ALLOWED_ORIGINS:   "http://localhost:${FRONTEND_PORT:-3000},http://localhost:${PROXY_PORT:-5000}"
+      MAIL_HOST:              ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT:              ${MAIL_PORT:-587}
+      MAIL_USERNAME:          ${MAIL_USERNAME:-}
+      MAIL_PASSWORD:          ${MAIL_PASSWORD:-}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ============================================================
+  # Python FastAPI Proxy
+  # ============================================================
+  proxy:
+    build:
+      context: ./runner
+      dockerfile: Dockerfile.proxy
+    container_name: synapse-proxy
+    ports:
+      - "${PROXY_PORT:-5000}:5000"
+    environment:
+      BACKEND_PORT:           "8080"
+      PROXY_PORT:             "5000"
+      CORS_ALLOWED_ORIGINS:   "http://localhost:${FRONTEND_PORT:-3000}"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ============================================================
+  # React Frontend
+  # ============================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: synapse-frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    environment:
+      REACT_APP_API_BASE_URL:        "http://localhost:${PROXY_PORT:-5000}"
+      REACT_APP_SUPABASE_URL:        ${REACT_APP_SUPABASE_URL}
+      REACT_APP_SUPABASE_ANON_KEY:   ${REACT_APP_SUPABASE_ANON_KEY}
+    depends_on:
+      - proxy
+    restart: unless-stopped
